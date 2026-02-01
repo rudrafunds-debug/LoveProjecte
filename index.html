@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Valentine</title>
+
+  <style>
+    :root{
+      --bg:#f6c2d2;
+      --card:#f7b7cf;
+      --shadow: 0 14px 30px rgba(0,0,0,.16);
+      --text:#1b1b1b;
+      --muted:#444;
+      --red:#d90429;
+      --blue:#1d4ed8;
+      --white:#fff;
+    }
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background: var(--bg);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      overflow:hidden;
+      padding:18px;
+    }
+
+    /* Falling hearts (like video confetti) */
+    .fall{
+      position:fixed;
+      top:-20px;
+      left:0;
+      width:100%;
+      height:100%;
+      pointer-events:none;
+      overflow:hidden;
+      z-index:0;
+    }
+    .h{
+      position:absolute;
+      top:-30px;
+      font-size:18px;
+      opacity:.65;
+      animation: drop linear forwards;
+      filter: drop-shadow(0 6px 10px rgba(0,0,0,.12));
+    }
+    @keyframes drop{
+      to{ transform: translateY(115vh) rotate(180deg); opacity:.0; }
+    }
+
+    .wrap{
+      width:min(92vw, 720px);
+      z-index:1;
+    }
+    .card{
+      background: var(--card);
+      border-radius: 14px;
+      padding: 26px 22px 22px;
+      box-shadow: var(--shadow);
+      position:relative;
+    }
+
+    .topImg{
+      width: 90px;
+      height: 90px;
+      margin: -8px auto 6px;
+      border-radius: 14px;
+      overflow:hidden;
+      background: rgba(255,255,255,.35);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+    .topImg img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      display:block;
+    }
+
+    h1{
+      margin: 8px 0 8px;
+      text-align:center;
+      color:var(--text);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 34px;
+      font-weight: 800;
+    }
+    p{
+      margin: 0 auto 14px;
+      text-align:center;
+      color:var(--muted);
+      max-width: 520px;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .center{
+      display:flex;
+      justify-content:center;
+      gap:14px;
+      margin-top: 8px;
+      position:relative;
+      height: 44px;
+    }
+
+    /* Small pill buttons (page 1 like video) */
+    .pill{
+      border:0;
+      padding: 8px 18px;
+      height: 32px;
+      border-radius: 999px;
+      font-weight: 800;
+      color:#fff;
+      cursor:pointer;
+      box-shadow: 0 10px 18px rgba(0,0,0,.16);
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      user-select:none;
+      position:absolute;
+      top: 6px;
+      font-size: 12px;
+      letter-spacing:.3px;
+    }
+    .pill.red{ background: var(--red); left: 38%; transform:translateX(-50%); }
+    .pill.blue{ background: var(--blue); left: 62%; transform:translateX(-50%); }
+
+    /* Big YES button (page 2 like video) */
+    .bigYes{
+      border:0;
+      background: var(--red);
+      color:#fff;
+      font-weight: 900;
+      font-size: 16px;
+      padding: 16px 52px;
+      border-radius: 999px;
+      cursor:pointer;
+      box-shadow: 0 14px 20px rgba(0,0,0,.18);
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      user-select:none;
+    }
+    .miniNo{
+      border:0;
+      background: var(--blue);
+      color:#fff;
+      font-weight: 900;
+      font-size: 12px;
+      padding: 10px 22px;
+      border-radius: 999px;
+      cursor:pointer;
+      box-shadow: 0 10px 18px rgba(0,0,0,.16);
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      user-select:none;
+      position:absolute;
+    }
+
+    .btnRow2{
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      position:relative;
+      height: 74px;
+      margin-top: 10px;
+    }
+
+    .primary{
+      border:0;
+      background: var(--red);
+      color:#fff;
+      font-weight: 900;
+      border-radius: 999px;
+      padding: 10px 18px;
+      cursor:pointer;
+      box-shadow: 0 10px 18px rgba(0,0,0,.16);
+    }
+
+    /* Quiz */
+    .quizBox{
+      max-width: 420px;
+      margin: 0 auto;
+      background: rgba(255,255,255,.35);
+      border-radius: 10px;
+      padding: 14px 14px 10px;
+    }
+    .qTitle{
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 800;
+      text-align:center;
+      margin-bottom: 10px;
+    }
+    .opt{
+      width:100%;
+      border:0;
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin: 7px 0;
+      font-weight: 800;
+      cursor:pointer;
+      background: rgba(255,255,255,.85);
+    }
+    .opt.correct{ background:#e11d48; color:#fff; }
+    .hint{
+      text-align:center;
+      font-size: 12px;
+      margin-top: 8px;
+      color:#333;
+      opacity:.8;
+    }
+    .backBtn{
+      margin-top: 10px;
+      display:flex;
+      justify-content:center;
+    }
+
+    /* Letter */
+    .letter{
+      max-width: 520px;
+      margin: 0 auto;
+      background: #f4f0d9;
+      border-radius: 8px;
+      padding: 16px;
+      border: 1px solid rgba(0,0,0,.12);
+      font-family: Georgia, "Times New Roman", serif;
+      color:#222;
+      line-height: 1.45;
+      font-size: 13px;
+    }
+
+    /* Gallery */
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap:10px;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+    .photo{
+      background:#fff;
+      border-radius:10px;
+      overflow:hidden;
+      box-shadow: 0 10px 18px rgba(0,0,0,.14);
+    }
+    .photo img{
+      width:100%;
+      height:120px;
+      object-fit:cover;
+      display:block;
+    }
+    .cap{
+      padding:8px 8px;
+      text-align:center;
+      font-size: 12px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 700;
+    }
+
+    .hidden{ display:none; }
+
+    @media (max-width:520px){
+      .grid{ grid-template-columns: repeat(2, 1fr); }
+      .photo img{ height:130px; }
+      h1{ font-size: 30px; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="fall" id="fall"></div>
+
+  <div class="wrap">
+    <div class="card">
+
+      <!-- PAGE 1 -->
+      <section id="p1">
+        <div class="topImg">
+          <img src="bear1.png" alt="bear" onerror="this.onerror=null; this.src='hug.gif';">
+        </div>
+        <h1>Will you be mine 🥺?</h1>
+        <p>Life is an incredible journey, and I want to spend every single second of it with you.</p>
+
+        <div class="center" id="arena1">
+          <button class="pill red" id="p1yes">YES</button>
+          <button class="pill blue" id="p1no">NO</button>
+        </div>
+      </section>
+
+      <!-- PAGE 2 -->
+      <section id="p2" class="hidden">
+        <div class="topImg">
+          <img src="bear2.png" alt="bear" onerror="this.onerror=null; this.src='hug.gif';">
+        </div>
+        <h1>Are You sure 😡?</h1>
+        <p>Life is an incredible journey, and I want to spend every single second of it with you.</p>
+
+        <div class="btnRow2" id="arena2">
+          <button class="bigYes" id="p2yes">YES</button>
+          <button class="miniNo" id="p2no" style="left:68%; top:18px;">NO</button>
+        </div>
+      </section>
+
+      <!-- PAGE 3 -->
+      <section id="p3" class="hidden">
+        <div class="topImg">
+          <img src="couple.png" alt="couple" onerror="this.onerror=null; this.src='hug.gif';">
+        </div>
+        <h1>Happy Valentine Day Baby! 💍</h1>
+        <p>Every second with you is a celebration. You are the spark that makes my world so much brighter!</p>
+
+        <div style="display:flex;justify-content:center;margin-top:10px;">
+          <button class="primary" id="toQuiz">SEE MY GIFTS →</button>
+        </div>
+      </section>
+
+      <!-- QUIZ 1 -->
+      <section id="q1" class="hidden">
+        <h1 style="font-size:30px;">Quiz for you 😚</h1>
+        <div class="quizBox">
+          <div class="qTitle">Who is the absolute "Boss" in this relationship? 😼</div>
+          <button class="opt correct" id="q1a">Obviously You</button>
+          <button class="opt">Me</button>
+          <button class="opt">My Mom</button>
+          <div class="hint">Correct! You're so smart 💘</div>
+        </div>
+        <div class="backBtn">
+          <button class="primary" id="q1next">NEXT</button>
+        </div>
+      </section>
+
+      <!-- QUIZ 2 -->
+      <section id="q2" class="hidden">
+        <h1 style="font-size:30px;">Quiz for you 😚</h1>
+        <div class="quizBox">
+          <div class="qTitle">What fights a lot in this relationship? 🤭</div>
+          <button class="opt">Always You</button>
+          <button class="opt">No One</button>
+          <button class="opt correct">Me</button>
+          <div class="hint">Yay! You passed the test! You really love me! 😭❤️</div>
+        </div>
+        <div class="backBtn">
+          <button class="primary" id="toLetter">NEXT</button>
+        </div>
+      </section>
+
+      <!-- LETTER -->
+      <section id="letter" class="hidden">
+        <h1 style="font-size:30px;">A Letter For You 🥺</h1>
+
+        <div class="letter">
+          <b>My Baby,</b><br><br>
+          Thank you for being my person. I want to hold your hand through every season of life.
+          You are my sunshine, and I love you so much. If you ever feel low, remember:
+          you are loved, you are enough, and you are my world. 💗<br><br>
+          Forever yours,<br>
+          <b>Mrs Chaudhary</b>
+        </div>
+
+        <div class="backBtn">
+          <button class="primary" id="toGallery">NEXT</button>
+        </div>
+      </section>
+
+      <!-- GALLERY -->
+      <section id="gallery" class="hidden">
+        <h1 style="font-size:30px;">Look at this cutie 😭</h1>
+
+        <div class="grid">
+          <div class="photo">
+            <img src="p1.jpg" onerror="this.onerror=null; this.src='hug.gif';">
+            <div class="cap">Sweet Hello</div>
+          </div>
+          <div class="photo">
+            <img src="p2.jpg" onerror="this.onerror=null; this.src='hug.gif';">
+            <div class="cap">True Smile</div>
+          </div>
+          <div class="photo">
+            <img src="p3.jpg" onerror="this.onerror=null; this.src='hug.gif';">
+            <div class="cap">Perfect Day</div>
+          </div>
+          <div class="photo">
+            <img src="p4.jpg" onerror="this.onerror=null; this.src='hug.gif';">
+            <div class="cap">Only Us</div>
+          </div>
+          <div class="photo">
+            <img src="p5.jpg" onerror="this.onerror=null; this.src='hug.gif';">
+            <div class="cap">My Home</div>
+          </div>
+          <div class="photo">
+            <img src="p6.jpg" onerror="this.onerror=null; this.src='hug.gif';">
+            <div class="cap">Forever Us</div>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:center;margin-top:14px;">
+          <button class="primary" onclick="location.reload()">REPLAY</button>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+<script>
+  // ---------- tiny heart rain ----------
+  const fall = document.getElementById("fall");
+  const hearts = ["💗","💖","💕","💘","❤️"];
+  function spawnHearts(n=18){
+    for(let i=0;i<n;i++){
+      const s = document.createElement("div");
+      s.className="h";
+      s.textContent = hearts[Math.floor(Math.random()*hearts.length)];
+      s.style.left = (Math.random()*100) + "vw";
+      s.style.animationDuration = (2.0 + Math.random()*2.5) + "s";
+      s.style.animationDelay = (Math.random()*0.6) + "s";
+      s.style.fontSize = (14 + Math.random()*20) + "px";
+      fall.appendChild(s);
+      setTimeout(()=>s.remove(), 5000);
+    }
+  }
+  spawnHearts(22);
+  setInterval(()=>spawnHearts(10), 1200);
+
+  // ---------- navigation ----------
+  const pages = ["p1","p2","p3","q1","q2","letter","gallery"];
+  function show(id){
+    pages.forEach(p=>document.getElementById(p).classList.add("hidden"));
+    document.getElementById(id).classList.remove("hidden");
+  }
+
+  // ---------- RUNNING "NO" logic ----------
+  function moveInside(btn, arena){
+    const a = arena.getBoundingClientRect();
+    const bw = btn.offsetWidth;
+    const bh = btn.offsetHeight;
+    const pad = 4;
+
+    const maxX = a.width - bw - pad;
+    const maxY = a.height - bh - pad;
+
+    const x = Math.random() * (maxX - pad) + pad;
+    const y = Math.random() * (maxY - pad) + pad;
+
+    btn.style.left = x + "px";
+    btn.style.top  = y + "px";
+    btn.style.right = "auto";
+    btn.style.transform = "none";
+  }
+
+  // Page 1
+  const p1yes = document.getElementById("p1yes");
+  const p1no  = document.getElementById("p1no");
+  const arena1 = document.getElementById("arena1");
+
+  function run1(){ moveInside(p1no, arena1); }
+  p1no.addEventListener("pointerenter", run1);
+  p1no.addEventListener("touchstart", (e)=>{ e.preventDefault(); run1(); }, {passive:false});
+  p1no.addEventListener("click", run1);
+  p1yes.addEventListener("click", ()=>{ show("p2"); });
+
+  // Page 2
+  const p2yes = document.getElementById("p2yes");
+  const p2no  = document.getElementById("p2no");
+  const arena2 = document.getElementById("arena2");
+
+  function run2(){ moveInside(p2no, arena2); }
+  p2no.addEventListener("pointerenter", run2);
+  p2no.addEventListener("touchstart", (e)=>{ e.preventDefault(); run2(); }, {passive:false});
+  p2no.addEventListener("click", run2);
+  p2yes.addEventListener("click", ()=>{ show("p3"); });
+
+  // Quiz / Letter / Gallery
+  document.getElementById("toQuiz").addEventListener("click", ()=>show("q1"));
+  document.getElementById("q1next").addEventListener("click", ()=>show("q2"));
+  document.getElementById("toLetter").addEventListener("click", ()=>show("letter"));
+  document.getElementById("toGallery").addEventListener("click", ()=>show("gallery"));
+</script>
+
+</body>
+</html>
